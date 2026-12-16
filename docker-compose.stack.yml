@@ -1,0 +1,67 @@
+# Stack completo (referencia local). Railway no corre compose directo —
+# usá `.railway/railway.ts` / la plantilla de Railway.
+#
+# Los servicios espejan el canvas de producción:
+#   Evolution API + Postgres + Redis
+#   WhatsApp Gateway + MySQL
+
+services:
+  postgres:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: evolution
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+
+  mysql:
+    image: mysql:8
+    environment:
+      MYSQL_ROOT_PASSWORD: localdev
+      MYSQL_DATABASE: railway
+    ports:
+      - "3307:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+
+  evolution-api:
+    image: evoapicloud/evolution-api:v2.3.7
+    depends_on:
+      - postgres
+      - redis
+    ports:
+      - "8080:8080"
+    environment:
+      SERVER_PORT: 8080
+      SERVER_URL: http://localhost:8080
+      DATABASE_PROVIDER: postgresql
+      DATABASE_CONNECTION_URI: postgresql://postgres:postgres@postgres:5432/evolution?schema=evolution_api
+      CACHE_REDIS_ENABLED: "true"
+      CACHE_REDIS_URI: redis://redis:6379
+      AUTHENTICATION_API_KEY: ${EVOLUTION_API_KEY:-local-dev-only-not-for-production}
+      WEBHOOK_GLOBAL_ENABLED: "true"
+      WEBHOOK_GLOBAL_URL: http://host.docker.internal:3001/api/webhooks/evolution
+      WEBHOOK_EVENTS_MESSAGES_UPSERT: "true"
+      WEBHOOK_EVENTS_CONNECTION_UPDATE: "true"
+      WEBHOOK_EVENTS_QRCODE_UPDATED: "true"
+    volumes:
+      - evolution_instances:/evolution/instances
+
+  # El gateway corre en el host con `npm run dev` / `npm start` contra MySQL :3307
+  # y EVOLUTION_API_URL=http://localhost:8080
+
+volumes:
+  postgres_data:
+  redis_data:
+  mysql_data:
+  evolution_instances:

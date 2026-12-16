@@ -1,0 +1,34 @@
+FROM evoapicloud/evolution-api:v2.3.7
+
+# Railway-friendly defaults baked into the image.
+# Dynamic values (DB/Redis URLs, SERVER_URL, API key) come from Railway variables.
+ENV DOCKER_ENV=true \
+    SERVER_TYPE=http \
+    SERVER_PORT=8080 \
+    PORT=8080 \
+    DATABASE_PROVIDER=postgresql \
+    DATABASE_CONNECTION_CLIENT_NAME=evolution_exchange \
+    DATABASE_SAVE_DATA_INSTANCE=true \
+    DATABASE_SAVE_DATA_NEW_MESSAGE=true \
+    DATABASE_SAVE_MESSAGE_UPDATE=true \
+    DATABASE_SAVE_DATA_CONTACTS=true \
+    DATABASE_SAVE_DATA_CHATS=true \
+    DATABASE_SAVE_DATA_LABELS=true \
+    DATABASE_SAVE_DATA_HISTORIC=true \
+    CACHE_REDIS_ENABLED=true \
+    CACHE_REDIS_PREFIX_KEY=evolution \
+    CACHE_REDIS_SAVE_INSTANCES=false \
+    CACHE_LOCAL_ENABLED=false \
+    WEBHOOK_EVENTS_QRCODE_UPDATED=true \
+    WEBHOOK_EVENTS_CONNECTION_UPDATE=true \
+    WEBHOOK_EVENTS_MESSAGES_UPSERT=true \
+    WEBHOOK_EVENTS_SEND_MESSAGE=true \
+    LOG_LEVEL=ERROR,WARN,INFO \
+    LOG_COLOR=false \
+    TELEMETRY_ENABLED=false \
+    DEL_INSTANCE=false \
+    LANGUAGE=es \
+    CONFIG_SESSION_PHONE_CLIENT=Evolution API \
+    CONFIG_SESSION_PHONE_NAME=Chrome
+
+EXPOSE 8080

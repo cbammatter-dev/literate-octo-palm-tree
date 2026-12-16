@@ -1,0 +1,11 @@
+node_modules/
+dist/
+build/
+backend/public/
+.env
+.env.*
+!.env.example
+.DS_Store
+*.log
+coverage/
+.vite/
